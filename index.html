@@ -244,7 +244,7 @@
   /* ============ SUB-PATH CARDS ============ */
   .subpath-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(2, 1fr);
     gap: 0;
     border-top: 1px solid var(--rule);
     border-left: 1px solid var(--rule);
@@ -257,6 +257,8 @@
     padding: 32px 28px;
     position: relative;
     transition: background 0.3s ease;
+    overflow: hidden;
+    min-width: 0;
   }
 
   .subpath:hover {
@@ -844,6 +846,814 @@
   @media (max-width: 768px) {
     .toc-grid { grid-template-columns: 1fr 1fr; }
   }
+
+  /* ============ INTERACTIVE CALCULATOR PANEL ============ */
+  .calc-toggle {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 200;
+    background: var(--ink);
+    color: var(--bg);
+    border: 1px solid var(--ink);
+    padding: 12px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    transition: background 0.2s ease;
+  }
+
+  .calc-toggle:hover { background: var(--accent); border-color: var(--accent); }
+
+  .calc-toggle .calc-icon {
+    width: 14px;
+    height: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--bg);
+    border-radius: 2px;
+    font-size: 10px;
+    font-weight: bold;
+  }
+
+  .calc-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 400px;
+    max-width: 90vw;
+    height: 100vh;
+    background: var(--bg-card);
+    border-left: 1px solid var(--rule);
+    z-index: 300;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow-y: auto;
+    box-shadow: -4px 0 24px rgba(0,0,0,0.12);
+  }
+
+  .calc-panel.open { transform: translateX(0); }
+
+  .calc-panel-head {
+    padding: 24px 28px 20px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    background: var(--bg-card);
+    z-index: 10;
+  }
+
+  .calc-panel-title {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .calc-panel-close {
+    background: transparent;
+    border: 1px solid var(--rule);
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--ink-2);
+    transition: all 0.2s ease;
+  }
+
+  .calc-panel-close:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  .calc-panel-body { padding: 20px 28px 40px; }
+
+  .calc-group { margin-bottom: 28px; }
+
+  .calc-group-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .calc-field {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 0;
+  }
+
+  .calc-field label {
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.4;
+  }
+
+  .calc-field label small {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-3);
+    margin-top: 2px;
+  }
+
+  .calc-field input[type="number"] {
+    width: 100px;
+    padding: 8px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: right;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    transition: border-color 0.15s ease;
+  }
+
+  .calc-field input[type="number"]:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: #FFFDF9;
+  }
+
+  .calc-field .unit {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-left: 4px;
+  }
+
+  .calc-reset {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin-top: 20px;
+    background: transparent;
+    border: 1px solid var(--ink-3);
+    color: var(--ink-2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .calc-reset:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  .calc-derived {
+    margin-top: 24px;
+    padding: 16px;
+    background: var(--bg-dark);
+    color: var(--bg);
+  }
+
+  .calc-derived-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-4);
+    margin-bottom: 12px;
+  }
+
+  .calc-derived-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 12px;
+    color: #BDB8AE;
+    border-bottom: 1px solid #2E2B26;
+  }
+
+  .calc-derived-row:last-child { border-bottom: none; }
+
+  .calc-derived-row strong {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--bg);
+    font-weight: 600;
+  }
+
+  .calc-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 24, 21, 0.4);
+    z-index: 250;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .calc-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Recalc pulse animation */
+  [data-calc] {
+    transition: background 0.3s ease;
+  }
+  [data-calc].pulse {
+    background: rgba(192, 81, 47, 0.15);
+  }
+
+  @media (max-width: 480px) {
+    .calc-toggle { top: 16px; right: 16px; padding: 10px 14px; font-size: 10px; }
+    .calc-panel { width: 100vw; }
+  }
+
+
+  /* ============ SUBPATH EXPENSE/REVENUE BLOCKS ============ */
+  .subpath-body {
+    margin-top: 16px;
+  }
+
+  .er-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 20px;
+    min-width: 0;
+  }
+
+  .er-grid > * { min-width: 0; }
+
+  .er-block {
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    padding: 14px 14px 10px;
+  }
+
+  .er-block.expenses { border-top: 2px solid var(--p1); }
+  .er-block.revenue { border-top: 2px solid var(--accent-3); }
+
+  .er-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--rule);
+  }
+
+  .er-block.expenses .er-title { color: var(--p1); }
+  .er-block.revenue .er-title { color: var(--accent-3); }
+
+  .er-line {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 8px;
+    padding: 5px 0;
+    font-size: 12px;
+    line-height: 1.4;
+    align-items: baseline;
+  }
+
+  .er-line-header {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 8px;
+    padding: 2px 0 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .er-line-header .er-col-amt {
+    text-align: right;
+    min-width: 60px;
+  }
+
+  .er-label {
+    color: var(--ink-2);
+  }
+
+  .er-label small {
+    display: block;
+    font-size: 10px;
+    color: var(--ink-3);
+    line-height: 1.3;
+    margin-top: 2px;
+    font-style: italic;
+  }
+
+  .er-amt {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+    text-align: right;
+    min-width: 60px;
+    white-space: nowrap;
+  }
+
+  .er-amt.zero { color: var(--ink-4); }
+  .er-amt.neg { color: var(--p1); }
+  .er-amt.capital {
+    color: var(--p1);
+    background: #F5E5DD;
+    padding: 0 4px;
+  }
+
+  .er-total {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 8px;
+    padding: 8px 0 4px;
+    margin-top: 6px;
+    border-top: 1px solid var(--rule);
+    font-family: 'Fraunces', serif;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .er-block.expenses .er-total { color: var(--p1); }
+  .er-block.revenue .er-total { color: var(--accent-3); }
+
+  .er-total .er-amt {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .er-block.expenses .er-total .er-amt { color: var(--p1); }
+  .er-block.revenue .er-total .er-amt { color: var(--accent-3); }
+
+  .er-net {
+    margin-top: 16px;
+    padding: 14px 18px;
+    background: var(--ink);
+    color: var(--bg);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: baseline;
+  }
+
+  .er-net-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-4);
+  }
+
+  .er-net-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--bg);
+  }
+
+  .er-net-value.positive { color: #7FC79F; }
+  .er-net-value.negative { color: #E67B6B; }
+
+  /* Local inputs (per-subpath toggle) */
+  .local-inputs-bar {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: var(--bg);
+    border: 1px dashed var(--rule);
+  }
+
+  .local-inputs-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--path-color);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .local-inputs-title::before {
+    content: '▸';
+    transition: transform 0.2s ease;
+    color: var(--path-color);
+  }
+
+  .local-inputs-bar.open .local-inputs-title::before {
+    transform: rotate(90deg);
+  }
+
+  .local-inputs-grid {
+    display: none;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+  }
+
+  .local-inputs-bar.open .local-inputs-grid {
+    display: grid;
+  }
+
+  .local-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .local-field label {
+    font-size: 10px;
+    color: var(--ink-3);
+    line-height: 1.2;
+  }
+
+  .local-field input {
+    padding: 6px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--bg-card);
+    border: 1px solid var(--rule);
+    text-align: right;
+    transition: border-color 0.15s ease;
+  }
+
+  .local-field input:focus {
+    outline: none;
+    border-color: var(--path-color);
+  }
+
+  .local-field .unit {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--ink-3);
+    margin-top: 2px;
+  }
+
+  /* ============ GLOBAL STICKY INPUT BAR ============ */
+  .global-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--ink);
+    color: var(--bg);
+    padding: 12px 20px;
+    z-index: 150;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-top: 1px solid var(--rule-dark);
+    box-shadow: 0 -4px 16px rgba(0,0,0,0.2);
+    flex-wrap: wrap;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    transform: translateY(0);
+    transition: transform 0.3s ease;
+  }
+
+  .global-bar.hidden { transform: translateY(100%); }
+
+  .global-bar-label {
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-4);
+    font-size: 9px;
+    margin-right: 6px;
+  }
+
+  .global-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: #2E2B26;
+    border: 1px solid #4A4540;
+  }
+
+  .global-field label {
+    font-size: 10px;
+    color: #BDB8AE;
+    letter-spacing: 0.05em;
+  }
+
+  .global-field input {
+    width: 70px;
+    padding: 3px 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: right;
+    color: var(--bg);
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid transparent;
+  }
+
+  .global-field input:focus {
+    outline: none;
+    border-bottom-color: var(--accent);
+  }
+
+  .global-field .unit {
+    font-size: 9px;
+    color: var(--ink-4);
+  }
+
+  .global-reset {
+    margin-left: auto;
+    background: transparent;
+    border: 1px solid #4A4540;
+    color: #BDB8AE;
+    padding: 5px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .global-reset:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+
+  body { padding-bottom: 70px; }
+
+  @media (max-width: 768px) {
+    .global-bar {
+      padding: 10px 14px;
+      gap: 8px;
+      font-size: 9px;
+    }
+    .global-field { padding: 3px 8px; }
+    .global-field input { width: 55px; font-size: 10px; }
+    body { padding-bottom: 120px; }
+  }
+
+
+  /* ============ UPGRADED SUMMARY BLOCK ============ */
+  .er-summary {
+    margin-top: 16px;
+    background: var(--ink);
+    color: var(--bg);
+    overflow: hidden;
+  }
+
+  .er-summary-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    padding: 11px 18px;
+    align-items: baseline;
+    border-bottom: 1px solid #2E2B26;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .er-summary-row:last-child { border-bottom: none; }
+
+  .er-summary-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #BDB8AE;
+  }
+
+  .er-summary-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--bg);
+  }
+
+  .er-summary-row.primary {
+    background: #2E2B26;
+    padding: 14px 18px;
+  }
+
+  .er-summary-row.primary .er-summary-label {
+    color: var(--ink-4);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .er-summary-row.primary .er-summary-value {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .er-summary-row.primary.positive .er-summary-value { color: #7FC79F; }
+  .er-summary-row.primary.negative .er-summary-value { color: #E67B6B; }
+
+  .er-summary-row.capital-row {
+    background: #3A2620;
+  }
+  .er-summary-row.capital-row .er-summary-label { color: #F0C0B0; }
+  .er-summary-row.capital-row .er-summary-value { color: #FFB090; }
+
+  .er-summary-row.timeline-row {
+    background: transparent;
+    border-top: 1px dashed #3A3530;
+  }
+  .er-summary-row.timeline-row .er-summary-label { color: var(--ink-4); }
+  .er-summary-row.timeline-row .er-summary-value {
+    font-family: 'Fraunces', serif;
+    font-size: 13px;
+    font-style: italic;
+    color: #D4CEC1;
+    font-weight: 500;
+  }
+
+
+
+  /* ============ RESPONSIVE OVERRIDES ============ */
+
+  /* --- Medium desktops: keep 2-col subpath grid --- */
+  @media (max-width: 1100px) {
+    .wrap { padding: 0 32px; }
+  }
+
+  /* --- Tablet: 1-col subpath --- */
+  @media (max-width: 960px) {
+    .subpath-grid { grid-template-columns: 1fr; }
+    .candidate-profiles { grid-template-columns: 1fr; }
+    .toc-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* --- Narrow subpath: stack Expense/Revenue --- */
+  @media (max-width: 700px) {
+    .er-grid { grid-template-columns: 1fr; gap: 10px; }
+    .subpath { padding: 24px 20px; }
+
+    .hero { padding: 70px 0 50px; }
+    .hero h1 { font-size: clamp(38px, 10vw, 60px); }
+    .hero-sub { font-size: 16px; }
+    .hero-meta { flex-direction: column; gap: 6px; margin-bottom: 30px; }
+
+    .core-logic { padding: 60px 0; }
+    .core-eq { font-size: clamp(28px, 7vw, 40px); gap: 14px; }
+    .core-desc { font-size: 14px; }
+
+    section { padding: 60px 0; }
+
+    .section-header { grid-template-columns: 1fr; gap: 16px; margin-bottom: 40px; }
+    .section-num { font-size: 64px; }
+    .section-title-block h2 { font-size: 32px; }
+    .section-desc { font-size: 15px; }
+
+    .candidate-block { padding-top: 40px; margin-top: 40px; }
+    .candidate-block h3 { font-size: 24px; }
+    .candidate-card { padding: 24px 20px; }
+    .candidate-name { font-size: 22px; }
+
+    .matrix-section { padding: 60px 0; }
+    .matrix-section h2 { font-size: 32px; }
+    .matrix-table { font-size: 11px; }
+    .matrix-table th, .matrix-table td { padding: 10px 8px; }
+    .matrix-table th { font-size: 9px; }
+
+    .versus-table { font-size: 12px; }
+    .versus-table th, .versus-table td { padding: 8px 10px; }
+    .versus-table td:first-child { width: 40%; }
+
+    .closing { padding: 60px 0; }
+    .closing h2 { font-size: 28px; }
+
+    .timeline { margin-top: 24px; }
+    .tl-phase { grid-template-columns: 1fr; gap: 8px; padding: 20px 0; }
+    .tl-phase-name { font-size: 18px; }
+  }
+
+  /* --- Mobile: detailed compact layout --- */
+  @media (max-width: 480px) {
+    .wrap { padding: 0 18px; }
+
+    .hero { padding: 60px 0 40px; }
+    .hero h1 { font-size: 36px; line-height: 1; }
+    .hero-sub { font-size: 14px; }
+
+    .toc-grid { grid-template-columns: 1fr; }
+    .toc-item { min-height: auto; padding: 20px 18px; }
+    .toc-num { font-size: 36px; }
+    .toc-title { font-size: 17px; }
+
+    section { padding: 48px 0; }
+
+    .section-num { font-size: 52px; }
+    .section-title-block h2 { font-size: 26px; }
+
+    .subpath { padding: 22px 18px; }
+    .subpath-title { font-size: 19px; }
+    .subpath-desc { font-size: 13px; }
+
+    /* Tighter E/R lines on mobile */
+    .er-line, .er-line-header {
+      grid-template-columns: 1fr auto auto;
+      gap: 6px;
+    }
+    .er-amt { font-size: 11px; min-width: 50px; }
+    .er-line-header .er-col-amt { min-width: 50px; font-size: 8px; }
+    .er-label { font-size: 11px; }
+    .er-label small { font-size: 9px; }
+    .er-total { font-size: 12px; }
+    .er-total .er-amt { font-size: 11px; }
+    .er-title { font-size: 9px; }
+
+    .er-block { padding: 12px 12px 8px; }
+
+    .er-summary-row { padding: 10px 14px; }
+    .er-summary-label { font-size: 9px; }
+    .er-summary-value { font-size: 12px; }
+    .er-summary-row.primary { padding: 12px 14px; }
+    .er-summary-row.primary .er-summary-value { font-size: 17px; }
+
+    /* Local inputs: 1 per row on mobile */
+    .local-inputs-grid { grid-template-columns: 1fr; gap: 8px; }
+    .local-inputs-bar { padding: 10px 12px; }
+
+    /* Matrix — scroll horizontally on very small screens */
+    .matrix-table, .versus-table {
+      display: block;
+      overflow-x: auto;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+    }
+    .matrix-table tbody, .versus-table tbody { white-space: normal; }
+
+    /* Strategic eval table (5-col) — force scroll */
+    .closing .matrix-table td, .closing .matrix-table th { padding: 8px 6px; font-size: 10px; }
+
+    .closing h2 { font-size: 24px; }
+
+    .footer { flex-direction: column; align-items: flex-start; gap: 8px; }
+  }
+
+  /* --- Panel toggle + backdrop mobile tuning --- */
+  @media (max-width: 480px) {
+    .calc-toggle {
+      top: auto;
+      bottom: 78px;
+      right: 12px;
+      padding: 10px 12px;
+      font-size: 9px;
+    }
+    .calc-toggle .calc-icon { width: 12px; height: 12px; font-size: 9px; }
+    .calc-panel { width: 100vw; }
+    .calc-panel-body { padding: 16px 20px 30px; }
+    .calc-panel-head { padding: 18px 20px; }
+    .calc-panel-title { font-size: 18px; }
+    .calc-field { grid-template-columns: 1fr 80px; }
+    .calc-field input[type="number"] { width: 100%; }
+  }
+
+  /* --- Global bar: horizontal scroll on mobile --- */
+  @media (max-width: 768px) {
+    .global-bar {
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px 14px;
+      gap: 6px;
+      scrollbar-width: thin;
+    }
+    .global-bar::-webkit-scrollbar { height: 3px; }
+    .global-bar::-webkit-scrollbar-thumb { background: var(--ink-3); }
+    .global-bar-label {
+      flex-shrink: 0;
+      position: sticky;
+      left: 0;
+      background: var(--ink);
+      padding-right: 8px;
+    }
+    .global-field { flex-shrink: 0; padding: 3px 7px; }
+    .global-field input { width: 55px; font-size: 10px; }
+    .global-field label { font-size: 9px; }
+    .global-reset { flex-shrink: 0; margin-left: 8px; }
+    body { padding-bottom: 60px; }
+  }
+
+  @media (max-width: 480px) {
+    body { padding-bottom: 58px; }
+  }
+
 </style>
 </head>
 <body>
@@ -854,10 +1664,10 @@
   <header class="hero">
     <div class="hero-meta">
       <span><span class="dot"></span>LendMN Board Strategy</span>
-
+      <span>Data Path Decomposition</span>
       <span>2026</span>
     </div>
-    <h1>Data Path <em>Decomposition</em></h1>
+    <h1>Өгөгдлийг<br>хэрхэн <em>үүсгэх</em> вэ.</h1>
     <p class="hero-sub">
       <strong>SME Data Visibility</strong> — LendMN-ий 4 paths, and their subpaths. <em>Not a catalog of options — the foundation of strategic choice.</em>
     </p>
@@ -928,8 +1738,7 @@
     </div>
 
     <div class="subpath-grid">
-      <div class="subpath">
-        <div class="subpath-code">1a</div>
+      <div class="subpath" data-subpath="1a"><div class="subpath-code">1a</div>
         <div class="subpath-title">Full independent license</div>
         <div class="subpath-desc">
           BoM-аас full PSP license авч, core gateway, AML stack, fraud engine, 20 FTE ops team-ээ өөрсдөө бүтээнэ. Хамгийн өргөн хүрээтэй, хамгийн их capital.
@@ -942,8 +1751,7 @@
         <div class="subpath-tag">Маш өндөр moat, гэхдээ team dilution эрсдэлтэй.</div>
       </div>
 
-      <div class="subpath">
-        <div class="subpath-code">1b</div>
+      <div class="subpath" data-subpath="1b"><div class="subpath-code">1b</div>
         <div class="subpath-title">Staged / sandbox license</div>
         <div class="subpath-desc">
           Limited scope (merchant acquiring only)-с эхэлж, хожим өргөжүүлнэ. Scope багасгаж эрсдэлийг хумих staged approach. Ops team 12 FTE.
@@ -956,8 +1764,7 @@
         <div class="subpath-tag">1a-ийн ~60% scope. Learn-by-doing strategy.</div>
       </div>
 
-      <div class="subpath">
-        <div class="subpath-code">1c</div>
+      <div class="subpath" data-subpath="1c"><div class="subpath-code">1c</div>
         <div class="subpath-title">White-label intl rail license</div>
         <div class="subpath-desc">
           Adyen, Stripe Connect маягийн платформын license худалдан авч, branded PSP ажиллуулна. Technology хурдан, гэхдээ royalty flow урсана.
@@ -990,61 +1797,57 @@
     </div>
 
     <div class="subpath-grid">
-      <div class="subpath">
-        <div class="subpath-code">2a</div>
+      <div class="subpath" data-subpath="2a"><div class="subpath-code">2a</div>
         <div class="subpath-title">Minority stake (20–25%)</div>
         <div class="subpath-desc">
           Sign + optionality. Board seat, preferential data access гэрээ. Rail ownership бага, гэхдээ strategic alignment болон future escalation path нээлттэй.
         </div>
         <div class="subpath-stats">
-          <div class="stat-row"><span class="stat-label">Equity</span><span class="stat-value">$500K (25%)</span></div>
-          <div class="stat-row"><span class="stat-label">Upfront total</span><span class="stat-value">$575K</span></div>
+          <div class="stat-row"><span class="stat-label">Equity</span><span class="stat-value" data-calc="p2a_equity"></span></div>
+          <div class="stat-row"><span class="stat-label">Upfront total</span><span class="stat-value" data-calc="p2a_upfront"></span></div>
           <div class="stat-row"><span class="stat-label">Annual</span><span class="stat-value">$35K</span></div>
         </div>
         <div class="subpath-tag">Signal deal — moat сул, гэхдээ хөрөнгө бага.</div>
       </div>
 
-      <div class="subpath">
-        <div class="subpath-code">2b</div>
+      <div class="subpath" data-subpath="2b"><div class="subpath-code">2b</div>
         <div class="subpath-title">Majority acquisition (51%+)</div>
         <div class="subpath-desc">
           Full rail control. Consolidation play. PSP-ийг LendMN бүтцийн дотор тусдаа subsidiary болгон ажиллуулж, data-г уях.
         </div>
         <div class="subpath-stats">
-          <div class="stat-row"><span class="stat-label">Equity</span><span class="stat-value">$1.0M (50%+)</span></div>
-          <div class="stat-row"><span class="stat-label">Upfront total</span><span class="stat-value">$1.5M</span></div>
+          <div class="stat-row"><span class="stat-label">Equity</span><span class="stat-value" data-calc="p2b_equity"></span></div>
+          <div class="stat-row"><span class="stat-label">Upfront total</span><span class="stat-value" data-calc="p2b_upfront"></span></div>
           <div class="stat-row"><span class="stat-label">Annual</span><span class="stat-value">$200K</span></div>
         </div>
         <div class="subpath-tag">Best anchor — integration + culture risk.</div>
       </div>
 
-      <div class="subpath">
-        <div class="subpath-code">2c</div>
+      <div class="subpath" data-subpath="2c"><div class="subpath-code">2c</div>
         <div class="subpath-title">JV 50/50 (шинэ entity)</div>
         <div class="subpath-desc">
           LendMN + PSP хамтарсан тусдаа payments entity. 10,000 merchant × өдөрт 1 гүйлгээ × 365 хоног = <strong>3.65M transactions/yr</strong>. Дундаж tx ~$41 (~$15K GMV/merchant / 365) → нийт GMV $150M. MDR 1.5% → GFR $2.25M. 50% партнер руу, үлдсэнээс 50% BoM/scheme руу.
         </div>
         <div class="subpath-stats">
-          <div class="stat-row"><span class="stat-label">Txn volume</span><span class="stat-value">3.65M /yr</span></div>
-          <div class="stat-row"><span class="stat-label">GMV</span><span class="stat-value">$150M /yr</span></div>
-          <div class="stat-row"><span class="stat-label">Gross fee (GFR)</span><span class="stat-value">$2.25M /yr</span></div>
+          <div class="stat-row"><span class="stat-label">Txn volume</span><span class="stat-value" data-calc="p2c_txnvol"></span></div>
+          <div class="stat-row"><span class="stat-label">GMV</span><span class="stat-value" data-calc="p2c_gmv"></span></div>
+          <div class="stat-row"><span class="stat-label">Gross fee (GFR)</span><span class="stat-value" data-calc="p2c_gfr"></span></div>
           <div class="stat-row"><span class="stat-label">Upfront</span><span class="stat-value">$600K</span></div>
-          <div class="stat-row"><span class="stat-label">Rev share out</span><span class="stat-value">$1.13M /yr</span></div>
-          <div class="stat-row"><span class="stat-label">LendMN net fee</span><span class="stat-value">$562K /yr</span></div>
+          <div class="stat-row"><span class="stat-label">Rev share out</span><span class="stat-value" data-calc="p2c_revshare"></span></div>
+          <div class="stat-row"><span class="stat-label">LendMN net fee</span><span class="stat-value" data-calc="p2c_netfee"></span></div>
         </div>
         <div class="subpath-tag">25% of GFR LendMN-д үлдэнэ. Plus long-term data ownership.</div>
       </div>
 
-      <div class="subpath">
-        <div class="subpath-code">2d</div>
+      <div class="subpath" data-subpath="2d"><div class="subpath-code">2d</div>
         <div class="subpath-title">Commercial rev-share only</div>
         <div class="subpath-desc">
           Equity оролцоогүй. API + revenue share гэрээ. Хамгийн хөнгөн form, хамгийн шуурхай, гэхдээ moat хамгийн нимгэн.
         </div>
         <div class="subpath-stats">
           <div class="stat-row"><span class="stat-label">Upfront</span><span class="stat-value">$160K</span></div>
-          <div class="stat-row"><span class="stat-label">Rev share out</span><span class="stat-value">$1.13M/yr</span></div>
-          <div class="stat-row"><span class="stat-label">LendMN net fee</span><span class="stat-value">$562K/yr</span></div>
+          <div class="stat-row"><span class="stat-label">Rev share out</span><span class="stat-value" data-calc="p2d_revshare"></span></div>
+          <div class="stat-row"><span class="stat-label">LendMN net fee</span><span class="stat-value" data-calc="p2d_netfee"></span></div>
         </div>
         <div class="subpath-tag">No equity — хамгийн хурдан, хамгийн reversible.</div>
       </div>
@@ -1167,8 +1970,7 @@
     </div>
 
     <div class="subpath-grid">
-      <div class="subpath">
-        <div class="subpath-code">3a</div>
+      <div class="subpath" data-subpath="3a"><div class="subpath-code">3a</div>
         <div class="subpath-title">PSP API (Bonum, QPay, Storepay, Monpay)</div>
         <div class="subpath-desc">
           Одоогийн PSP-үүдтэй API-р холбогдож, тэдний merchant-ын settlement дата урсгалыг авна. Payment visibility-ийн <em>core backbone</em>.
@@ -1176,13 +1978,12 @@
         <div class="subpath-stats">
           <div class="stat-row"><span class="stat-label">Upfront</span><span class="stat-value">~$480K</span></div>
           <div class="stat-row"><span class="stat-label">Annual</span><span class="stat-value">~$260K</span></div>
-          <div class="stat-row"><span class="stat-label">Rev share</span><span class="stat-value">20% of interest</span></div>
+          <div class="stat-row"><span class="stat-label">Rev share</span><span class="stat-value" data-calc="p3_revshare_pct"></span></div>
         </div>
         <div class="subpath-tag">Base case — GIR-ийн 20% = $1.92M/yr партнер руу.</div>
       </div>
 
-      <div class="subpath">
-        <div class="subpath-code">3b</div>
+      <div class="subpath" data-subpath="3b"><div class="subpath-code">3b</div>
         <div class="subpath-title">POS / касс system (MASU)</div>
         <div class="subpath-desc">
           Касс системтэй шууд холбогдож, transaction-level дата авна. PSP-ээс илүү нарийвчилсан — item-level, time-of-day, SKU mix. MASU (<em>masu.mn</em>) QPay/SocialPay/Toki-тэй integrated local POS platform.
@@ -1194,8 +1995,7 @@
         <div class="subpath-tag">Finest-grain signal; integration complex.</div>
       </div>
 
-      <div class="subpath">
-        <div class="subpath-code">3c</div>
+      <div class="subpath" data-subpath="3c"><div class="subpath-code">3c</div>
         <div class="subpath-title">E-commerce / marketplace</div>
         <div class="subpath-desc">
           Shoppy зэрэг платформд эмбэд. Online merchant-ын cart + checkout урсгал, repeat buyer rate, seasonality pattern.
@@ -1207,8 +2007,7 @@
         <div class="subpath-tag">Ecommerce SME segment — Banana Mall base-тэй таарна.</div>
       </div>
 
-      <div class="subpath">
-        <div class="subpath-code">3d</div>
+      <div class="subpath" data-subpath="3d"><div class="subpath-code">3d</div>
         <div class="subpath-title">Бүртгэлийн SaaS (iFinance, Inforce)</div>
         <div class="subpath-desc">
           Нягтлан бодох SaaS-аас бизнесийн санхүүгийн тайлан (P&L, balance sheet, cash flow) урсгал. Bank statement-ээс илүү structured.
@@ -1220,8 +2019,7 @@
         <div class="subpath-tag">Structured financial signal — LLM scoring-д зориулагдсан.</div>
       </div>
 
-      <div class="subpath">
-        <div class="subpath-code">3e</div>
+      <div class="subpath" data-subpath="3e"><div class="subpath-code">3e</div>
         <div class="subpath-title">ТЕГ eBarimt / НӨАТ дата</div>
         <div class="subpath-desc">
           Татварын ерөнхий газрын системээс merchant-ын VAT-verified жилийн эргэлт. Government-grade integrity — өргөдөл гаргагчийг <em>засаж чадахгүй</em> signal.
@@ -1234,8 +2032,7 @@
         <div class="subpath-tag">Mongolia-д хамгийн хүчирхэг signal байж магадгүй.</div>
       </div>
 
-      <div class="subpath">
-        <div class="subpath-code">3f</div>
+      <div class="subpath" data-subpath="3f"><div class="subpath-code">3f</div>
         <div class="subpath-title">Telco / utility billing</div>
         <div class="subpath-desc">
           Mobicom, Unitel, UBEDN — төлбөрийн тогтмол байдал operational continuity-ийн signal. Дампуурлын эрт дохио.
@@ -1247,8 +2044,7 @@
         <div class="subpath-tag">Negative signal-д хамгийн хүчтэй.</div>
       </div>
 
-      <div class="subpath">
-        <div class="subpath-code">3g</div>
+      <div class="subpath" data-subpath="3g"><div class="subpath-code">3g</div>
         <div class="subpath-title">Logistics / delivery</div>
         <div class="subpath-desc">
           Delivery fleet, ARD Logistics зэрэг операторуудаас shipment volume дата. Турноверын proxy, ялангуяа online + offline hybrid SME-д.
@@ -1260,7 +2056,7 @@
         <div class="subpath-tag">Proxy signal — alternative data дээр нэмэлт.</div>
       </div>
     </div>
-    <div class="data-note">Path 3 FULL: $1.23M upfront · $2.44M annual · 10,000 merchant → break-even ~1,500 merchant</div>
+    <div class="data-note">Path 3 FULL: $1.23M upfront · $2.44M annual · <span data-calc="N_merchants"></span> merchant → rev share payout <span data-calc="p3_revshare_dollars"></span>/yr</div>
   </section>
 
   <!-- ============ PATH 4 ============ -->
@@ -1280,22 +2076,20 @@
     </div>
 
     <div class="subpath-grid">
-      <div class="subpath">
-        <div class="subpath-code">4a</div>
+      <div class="subpath" data-subpath="4a"><div class="subpath-code">4a</div>
         <div class="subpath-title">Referral-only</div>
         <div class="subpath-desc">
           Банкнууд татгалзсан SME application-уудыг LendMN руу дамжуулна. Хамгийн хөнгөн form. Conversion 2,000/жил гэж үзвэл.
         </div>
         <div class="subpath-stats">
           <div class="stat-row"><span class="stat-label">Upfront</span><span class="stat-value">$35K</span></div>
-          <div class="stat-row"><span class="stat-label">Annual</span><span class="stat-value">$465K</span></div>
-          <div class="stat-row"><span class="stat-label">Referral fee</span><span class="stat-value">$200/conv</span></div>
+          <div class="stat-row"><span class="stat-label">Annual</span><span class="stat-value" data-calc="p4a_annual"></span></div>
+          <div class="stat-row"><span class="stat-label">Referral fee</span><span class="stat-value" data-calc="p4a_fee"></span></div>
         </div>
         <div class="subpath-tag">Хямд, data нимгэн, narrow funnel.</div>
       </div>
 
-      <div class="subpath">
-        <div class="subpath-code">4b</div>
+      <div class="subpath" data-subpath="4b"><div class="subpath-code">4b</div>
         <div class="subpath-title">Data-only API (realtime statement)</div>
         <div class="subpath-desc">
           3 банктай consent-based API. Realtime account data — LendMN-ий одоогийн LLM statement analysis-ын шууд үргэлжлэл.
@@ -1308,22 +2102,20 @@
         <div class="subpath-tag">Aegis-ын feedback loop-д хамгийн чухал.</div>
       </div>
 
-      <div class="subpath">
-        <div class="subpath-code">4c</div>
+      <div class="subpath" data-subpath="4c"><div class="subpath-code">4c</div>
         <div class="subpath-title">Co-lending / risk-share</div>
         <div class="subpath-desc">
           $10M portfolio-д LendMN 50% капитал. Underwriting engine LendMN, capital + channel банк. Хүүгийн 50%-г банкинд өгнө.
         </div>
         <div class="subpath-stats">
-          <div class="stat-row"><span class="stat-label">Risk capital</span><span class="stat-value warn">$5.0M</span></div>
+          <div class="stat-row"><span class="stat-label">Risk capital</span><span class="stat-value warn" data-calc="p4c_capital"></span></div>
           <div class="stat-row"><span class="stat-label">Upfront (ops)</span><span class="stat-value">$200K</span></div>
-          <div class="stat-row"><span class="stat-label">Annual to bank</span><span class="stat-value">$2.39M</span></div>
+          <div class="stat-row"><span class="stat-label">Annual to bank</span><span class="stat-value" data-calc="p4c_revshare"></span></div>
         </div>
         <div class="subpath-tag">⚠ Balance sheet-д шууд нөлөөлнө.</div>
       </div>
 
-      <div class="subpath">
-        <div class="subpath-code">4d</div>
+      <div class="subpath" data-subpath="4d"><div class="subpath-code">4d</div>
         <div class="subpath-title">White-label in bank channel</div>
         <div class="subpath-desc">
           Банкны SME app-ын дотор LendMN engine ажиллана. Distribution маш өргөн, гэхдээ хүүгийн 50%-г банкинд өгнө.
@@ -1331,13 +2123,12 @@
         <div class="subpath-stats">
           <div class="stat-row"><span class="stat-label">Upfront</span><span class="stat-value">$450K</span></div>
           <div class="stat-row"><span class="stat-label">Annual</span><span class="stat-value">$225K</span></div>
-          <div class="stat-row"><span class="stat-label">Rev share out</span><span class="stat-value">$4.79M/yr</span></div>
+          <div class="stat-row"><span class="stat-label">Rev share out</span><span class="stat-value" data-calc="p4d_revshare"></span></div>
         </div>
         <div class="subpath-tag">Scale өргөн, margin нимгэн.</div>
       </div>
 
-      <div class="subpath">
-        <div class="subpath-code">4e</div>
+      <div class="subpath" data-subpath="4e"><div class="subpath-code">4e</div>
         <div class="subpath-title">Open Banking advocacy</div>
         <div class="subpath-desc">
           BoM-той хамтран framework байгуулах. Direct revenue гаргахгүй, regulatory infrastructure long game. 2–3 жилийн payoff.
@@ -1360,7 +2151,7 @@
   <div class="matrix-inner">
     <div class="eyebrow" style="color: var(--ink-4);">§ 03 — Strategic Comparison</div>
     <h2>All paths, <em>on one table.</em></h2>
-    <p class="subtitle">Зардал + стратегийн шинж чанар нэг дор. 10,000 merchant, $2,000 дундаж зээл, 12 сар tenor, 3.99% сарын хүү, 20% funding cost assumption-д тооцсон.</p>
+    <p class="subtitle">Зардал + стратегийн шинж чанар нэг дор. <span data-calc="N_merchants"></span> merchant, <span data-calc="L_display"></span> дундаж зээл, <span data-calc="T_display"></span> сар tenor, <span data-calc="r_display"></span> сарын хүү, <span data-calc="f_display"></span> funding cost assumption-д тооцсон.</p>
 
     <table class="matrix-table">
       <thead>
@@ -1490,7 +2281,7 @@
   <section class="closing" style="padding-top: 40px; padding-bottom: 60px;">
     <div class="eyebrow">§ 05 — Strategic Evaluation</div>
     <h2>Path-ын <em>стратегийн үнэлгээ.</em></h2>
-    <p style="margin-bottom: 32px;">5-point scale (1 = сул, 5 = хүчтэй).</p>
+    <p style="margin-bottom: 32px;">Тавантын шалгуур, 5-point scale (1 = сул, 5 = хүчтэй).</p>
 
     <table class="matrix-table" style="background: var(--bg-card); color: var(--ink);">
       <thead>
@@ -1551,6 +2342,650 @@
     <span>SME Data Visibility</span>
   </footer>
 </div>
+
+
+
+
+
+
+<!-- ============ FLOATING CALCULATOR PANEL ============ -->
+<button class="calc-toggle" id="calcToggle" aria-label="Open calculator">
+  <span class="calc-icon">⚙</span>
+  <span>All Inputs</span>
+</button>
+
+<div class="calc-backdrop" id="calcBackdrop"></div>
+
+<aside class="calc-panel" id="calcPanel" aria-hidden="true">
+  <div class="calc-panel-head">
+    <div class="calc-panel-title">Model Inputs</div>
+    <button class="calc-panel-close" id="calcClose" aria-label="Close">×</button>
+  </div>
+  <div class="calc-panel-body">
+
+    <div class="calc-group">
+      <div class="calc-group-title">§ Lending Economics</div>
+      <div class="calc-field">
+        <label>Merchant count<small>N · зээл авсан SME тоо</small></label>
+        <input type="number" data-panel-key="N" min="0" step="100">
+      </div>
+      <div class="calc-field">
+        <label>Avg loan size<small>L · USD</small></label>
+        <input type="number" data-panel-key="L" min="0" step="100">
+      </div>
+      <div class="calc-field">
+        <label>Loan tenor<small>T · сараар</small></label>
+        <input type="number" data-panel-key="T" min="1" max="60" step="1">
+      </div>
+      <div class="calc-field">
+        <label>Monthly interest rate<small>r · %/month</small></label>
+        <input type="number" data-panel-key="r" min="0" max="20" step="0.01">
+        <span class="unit">%</span>
+      </div>
+      <div class="calc-field">
+        <label>Funding cost<small>f · %/year</small></label>
+        <input type="number" data-panel-key="f" min="0" max="100" step="0.5">
+        <span class="unit">%</span>
+      </div>
+    </div>
+
+    <div class="calc-group">
+      <div class="calc-group-title">§ Payment Economics</div>
+      <div class="calc-field">
+        <label>Txns per merchant per day<small>дундаж гүйлгээ</small></label>
+        <input type="number" data-panel-key="txnPerDay" min="0" step="0.1">
+      </div>
+      <div class="calc-field">
+        <label>Avg transaction value<small>USD per txn</small></label>
+        <input type="number" data-panel-key="avgTxn" min="0" step="1">
+      </div>
+      <div class="calc-field">
+        <label>MDR (шимтгэлийн хувь)<small>% of GMV</small></label>
+        <input type="number" data-panel-key="mdr" min="0" max="20" step="0.1">
+        <span class="unit">%</span>
+      </div>
+      <div class="calc-field">
+        <label>Rev share to PSP partner<small>GFR-аас эхний хуваалт</small></label>
+        <input type="number" data-panel-key="revShare2" min="0" max="100" step="5">
+        <span class="unit">%</span>
+      </div>
+      <div class="calc-field">
+        <label>BoM / scheme share<small>LendMN 50%-аас дахин</small></label>
+        <input type="number" data-panel-key="bomShare" min="0" max="100" step="5">
+        <span class="unit">%</span>
+      </div>
+    </div>
+
+    <div class="calc-group">
+      <div class="calc-group-title">§ M&amp;A Equity (Path 2)</div>
+      <div class="calc-field">
+        <label>2b equity anchor<small>majority 50%+ deal</small></label>
+        <input type="number" data-panel-key="equity2b" min="0" step="50000">
+      </div>
+      <div class="calc-field">
+        <label>2a minority stake<small>% of PSP</small></label>
+        <input type="number" data-panel-key="stake2a" min="0" max="100" step="5">
+        <span class="unit">%</span>
+      </div>
+    </div>
+
+    <div class="calc-group">
+      <div class="calc-group-title">§ Path 3 Rev Share</div>
+      <div class="calc-field">
+        <label>Rev share to API partners<small>% of interest revenue</small></label>
+        <input type="number" data-panel-key="revShare3" min="0" max="100" step="1">
+        <span class="unit">%</span>
+      </div>
+    </div>
+
+    <div class="calc-group">
+      <div class="calc-group-title">§ Path 4 Bank Params</div>
+      <div class="calc-field">
+        <label>4a referrals converted<small>per year</small></label>
+        <input type="number" data-panel-key="referrals" min="0" step="100">
+      </div>
+      <div class="calc-field">
+        <label>4a fee per conversion<small>USD</small></label>
+        <input type="number" data-panel-key="refFee" min="0" step="10">
+      </div>
+      <div class="calc-field">
+        <label>4c co-lend portfolio<small>USD total</small></label>
+        <input type="number" data-panel-key="coPortfolio" min="0" step="1000000">
+      </div>
+      <div class="calc-field">
+        <label>4c LendMN share of portfolio<small>risk capital share</small></label>
+        <input type="number" data-panel-key="coShare" min="0" max="100" step="5">
+        <span class="unit">%</span>
+      </div>
+      <div class="calc-field">
+        <label>4c rev share to bank<small>% of interest on co-portfolio</small></label>
+        <input type="number" data-panel-key="revShare4c" min="0" max="100" step="5">
+        <span class="unit">%</span>
+      </div>
+      <div class="calc-field">
+        <label>4d rev share to bank<small>% of full-book GIR</small></label>
+        <input type="number" data-panel-key="revShare4d" min="0" max="100" step="5">
+        <span class="unit">%</span>
+      </div>
+    </div>
+
+    <div class="calc-derived">
+      <div class="calc-derived-title">Derived (read-only)</div>
+      <div class="calc-derived-row"><span>Interest per loan</span><strong data-derived="iPerLoan"></strong></div>
+      <div class="calc-derived-row"><span>Loans per merchant / year</span><strong data-derived="c"></strong></div>
+      <div class="calc-derived-row"><span>Gross Interest Revenue</span><strong data-derived="GIR"></strong></div>
+      <div class="calc-derived-row"><span>Portfolio outstanding</span><strong data-derived="P"></strong></div>
+      <div class="calc-derived-row"><span>Funding cost</span><strong data-derived="FC"></strong></div>
+      <div class="calc-derived-row"><span>Net Interest Income</span><strong data-derived="NII"></strong></div>
+      <div class="calc-derived-row"><span>Gross Fee Revenue</span><strong data-derived="GFR"></strong></div>
+      <div class="calc-derived-row"><span>LendMN Net Fee Revenue</span><strong data-derived="NFR"></strong></div>
+    </div>
+
+    <button class="calc-reset" id="calcReset">↺ Reset all inputs</button>
+
+  </div>
+</aside>
+
+<!-- ============ GLOBAL INPUT BAR ============ -->
+<div class="global-bar" id="globalBar">
+  <span class="global-bar-label">Global Inputs ◆</span>
+  <div class="global-field">
+    <label>N</label>
+    <input type="number" id="g_N" min="0" step="100">
+    <span class="unit">merch.</span>
+  </div>
+  <div class="global-field">
+    <label>L</label>
+    <input type="number" id="g_L" min="0" step="100">
+    <span class="unit">USD</span>
+  </div>
+  <div class="global-field">
+    <label>T</label>
+    <input type="number" id="g_T" min="1" step="1">
+    <span class="unit">mo</span>
+  </div>
+  <div class="global-field">
+    <label>r</label>
+    <input type="number" id="g_r" min="0" step="0.01">
+    <span class="unit">%/mo</span>
+  </div>
+  <div class="global-field">
+    <label>f</label>
+    <input type="number" id="g_f" min="0" step="0.5">
+    <span class="unit">%/yr</span>
+  </div>
+  <div class="global-field">
+    <label>txn/day</label>
+    <input type="number" id="g_txnPerDay" min="0" step="0.1">
+  </div>
+  <div class="global-field">
+    <label>avgTxn</label>
+    <input type="number" id="g_avgTxn" min="0" step="1">
+    <span class="unit">$</span>
+  </div>
+  <div class="global-field">
+    <label>MDR</label>
+    <input type="number" id="g_mdr" min="0" step="0.1">
+    <span class="unit">%</span>
+  </div>
+  <button class="global-reset" id="globalReset">↺ Reset</button>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ==================== SUBPATH DATA ====================
+  const SUBPATHS = [{"code": "1a", "title": "Full independent license", "desc": "BoM-аас full PSP license авч, core gateway, AML stack, fraud engine, ops team-ээ өөрсдөө бүтээнэ. Хамгийн өргөн хүрээтэй, хамгийн их capital.", "tag": "Маш өндөр moat, гэхдээ team dilution эрсдэлтэй.", "timeline": "24–36 сар", "local_inputs": [{"key": "fte_1a", "label": "Ops team FTE", "default": 20, "step": 1, "int": true}, {"key": "fte_cost_1a", "label": "Avg FTE cost", "default": 37500, "step": 1000, "int": true, "unit": "USD/yr"}], "expenses": [{"label": "License + legal application", "upfront": "115000", "annual": "0"}, {"label": "Core switch / gateway build", "upfront": "750000", "annual": "150000"}, {"label": "AML / KYC compliance stack", "upfront": "150000", "annual": "115000"}, {"label": "Card scheme / interbank", "upfront": "150000", "annual": "100000"}, {"label": "Ops team (FTE × cost)", "upfront": "s.fte_1a * s.fte_cost_1a * 0.5", "annual": "s.fte_1a * s.fte_cost_1a", "note": "Y1 upfront = 6 months ramp"}, {"label": "Fraud + monitoring", "upfront": "75000", "annual": "75000"}, {"label": "Reconciliation + treasury", "upfront": "50000", "annual": "60000"}], "revenue": [{"label": "Merchant fee retention (100% GFR)", "annual": "d.GFR", "note": "Own PSP → бүх шимтгэл LendMN-д үлдэнэ"}, {"label": "Interest revenue (NII)", "annual": "d.NII", "note": "Lending book-ийн хүүгийн цэвэр орлого"}]}, {"code": "1b", "title": "Staged / sandbox license", "desc": "Limited scope (merchant acquiring only)-с эхэлж, хожим өргөжүүлнэ. Scope багасгаж эрсдэлийг хумих staged approach.", "tag": "1a-ийн ~60% scope. Learn-by-doing strategy.", "timeline": "12–18 сар", "local_inputs": [{"key": "fte_1b", "label": "Ops team FTE", "default": 12, "step": 1, "int": true}, {"key": "fte_cost_1b", "label": "Avg FTE cost", "default": 37500, "step": 1000, "int": true, "unit": "USD/yr"}, {"key": "gfr_share_1b", "label": "GFR coverage (limited scope)", "default": 40, "step": 5, "unit": "%"}], "expenses": [{"label": "Limited scope license", "upfront": "70000", "annual": "0"}, {"label": "Reduced ops team (FTE × cost)", "upfront": "s.fte_1b * s.fte_cost_1b * 0.5", "annual": "s.fte_1b * s.fte_cost_1b"}, {"label": "Gateway + compliance (pro-rated)", "upfront": "615000", "annual": "300000"}], "revenue": [{"label": "Partial fee retention (limited scope)", "annual": "d.GFR * (s.gfr_share_1b / 100)", "note": "Хязгаарлагдмал scope-оос хамаарч GFR-ийн хувь"}, {"label": "Interest revenue (NII)", "annual": "d.NII"}]}, {"code": "1c", "title": "White-label intl rail license", "desc": "Adyen, Stripe Connect маягийн платформын license худалдан авч, branded PSP ажиллуулна. Technology хурдан, гэхдээ royalty flow урсана.", "tag": "Хурдан launch, vendor lock-in эрсдэлтэй.", "timeline": "9–15 сар", "local_inputs": [{"key": "vendor_royalty_1c", "label": "Vendor royalty", "default": 15, "step": 1, "unit": "% of GFR"}], "expenses": [{"label": "Platform license (initial)", "upfront": "400000", "annual": "350000"}, {"label": "Local integration + BoM", "upfront": "150000", "annual": "100000"}, {"label": "Ops team (8 FTE × $37.5K)", "upfront": "160000", "annual": "300000"}, {"label": "Vendor royalty on fees", "upfront": "0", "annual": "d.GFR * (s.vendor_royalty_1c / 100)", "note": "Platform-д өгөх royalty"}], "revenue": [{"label": "Merchant fee (after vendor royalty)", "annual": "d.GFR * (1 - s.vendor_royalty_1c / 100)"}, {"label": "Interest revenue (NII)", "annual": "d.NII"}]}, {"code": "2a", "title": "Minority stake (20–25%)", "desc": "Sign + optionality. Board seat, preferential data access гэрээ. Rail ownership бага, гэхдээ strategic alignment болон future escalation path нээлттэй.", "tag": "Signal deal — moat сул, гэхдээ хөрөнгө бага.", "timeline": "6–9 сар", "local_inputs": [], "expenses": [{"label": "Equity investment", "upfront": "s.equity2b * s.stake2a / 50", "annual": "0", "note": "= 2b equity × (stake2a / 50%)"}, {"label": "DD + legal", "upfront": "75000", "annual": "0"}, {"label": "Governance / board seat", "upfront": "0", "annual": "35000"}], "revenue": [{"label": "Dividend share (pro-rata)", "annual": "d.GFR * 0.3 * (s.stake2a / 100)", "note": "PSP net margin ~30%-аас equity хувь"}, {"label": "Interest revenue (lending unchanged)", "annual": "d.NII"}]}, {"code": "2b", "title": "Majority acquisition (51%+)", "desc": "Full rail control. Consolidation play. PSP-ийг LendMN бүтцийн дотор subsidiary болгон ажиллуулж, data-г уях.", "tag": "Best anchor — integration + culture risk.", "timeline": "12–18 сар", "local_inputs": [{"key": "integration_cost_2b", "label": "Integration cost", "default": 350000, "step": 50000, "int": true, "unit": "USD"}], "expenses": [{"label": "Equity (controlling stake)", "upfront": "s.equity2b", "annual": "0"}, {"label": "DD + legal", "upfront": "150000", "annual": "0"}, {"label": "Integration (18mo)", "upfront": "s.integration_cost_2b", "annual": "0"}, {"label": "Subsidiary governance", "upfront": "0", "annual": "200000"}], "revenue": [{"label": "Consolidated PSP fees (majority)", "annual": "d.GFR * 0.5", "note": "Subsidiary dividend + data value"}, {"label": "Interest revenue (NII)", "annual": "d.NII"}]}, {"code": "2c", "title": "JV 50/50 (шинэ entity)", "desc": "LendMN + PSP хамтарсан тусдаа payments entity. 50/50 equity + revenue split structure.", "tag": "25% of GFR LendMN-д үлдэнэ + long-term data ownership.", "timeline": "9–15 сар", "local_inputs": [{"key": "jv_setup_2c", "label": "JV entity setup", "default": 400000, "step": 50000, "int": true, "unit": "USD"}], "expenses": [{"label": "JV entity setup + capitalization", "upfront": "s.jv_setup_2c", "annual": "0"}, {"label": "Tech integration", "upfront": "200000", "annual": "50000"}, {"label": "Rev share to partner (50% of GFR)", "upfront": "0", "annual": "d.FR1", "note": "= GFR × revShare2"}, {"label": "BoM / scheme costs", "upfront": "0", "annual": "d.FR1 * (s.bomShare / 100)", "note": "= FR1 × bomShare"}], "revenue": [{"label": "Txn volume", "annual": "d.txnVol", "is_volume": true, "note": "N × txn/day × 365"}, {"label": "GMV generated", "annual": "d.GMV", "is_volume_money": true}, {"label": "Gross fee revenue (GFR)", "annual": "d.GFR"}, {"label": "LendMN net fee (25% of GFR)", "annual": "d.NFR"}, {"label": "Interest revenue (NII)", "annual": "d.NII"}]}, {"code": "2d", "title": "Commercial rev-share only", "desc": "Equity оролцоогүй. API + revenue share гэрээ. Хамгийн хөнгөн form, хамгийн шуурхай, гэхдээ moat хамгийн нимгэн.", "tag": "No equity — хамгийн хурдан, хамгийн reversible.", "timeline": "3–6 сар", "local_inputs": [], "expenses": [{"label": "Integration", "upfront": "125000", "annual": "40000"}, {"label": "Legal", "upfront": "35000", "annual": "0"}, {"label": "Rev share to partner (50% of GFR)", "upfront": "0", "annual": "d.FR1"}, {"label": "BoM / scheme costs", "upfront": "0", "annual": "d.FR1 * (s.bomShare / 100)"}], "revenue": [{"label": "LendMN net fee (25% of GFR)", "annual": "d.NFR"}, {"label": "Interest revenue (NII)", "annual": "d.NII"}]}, {"code": "3a", "title": "PSP API (Bonum, QPay, Storepay, Monpay)", "desc": "Одоогийн PSP-үүдтэй API-р холбогдож, тэдний merchant-ын settlement дата урсгалыг авна. Payment visibility-ийн core backbone.", "tag": "Base case — diversified PSP coverage.", "timeline": "3–6 сар", "local_inputs": [{"key": "partners_3a", "label": "PSP partners integrated", "default": 6, "step": 1, "int": true}, {"key": "integration_3a", "label": "Per-partner integration", "default": 80000, "step": 10000, "int": true, "unit": "USD"}, {"key": "bd_fte_3a", "label": "BD team FTE", "default": 4, "step": 1, "int": true}], "expenses": [{"label": "Integration engineering", "upfront": "s.partners_3a * s.integration_3a", "annual": "s.partners_3a * 12500", "note": "= partners × per-partner cost"}, {"label": "BD / Partnership team", "upfront": "s.bd_fte_3a * 37500", "annual": "s.bd_fte_3a * 45000"}, {"label": "API / data fees to partners", "upfront": "55000", "annual": "85000"}, {"label": "Revenue share (% of interest)", "upfront": "0", "annual": "d.GIR * (s.revShare3 / 100)", "note": "= GIR × revShare3"}], "revenue": [{"label": "Net interest income (after funding)", "annual": "d.NII", "note": "Lending NII"}, {"label": "Less: rev share to partners", "annual": "-d.GIR * (s.revShare3 / 100)", "is_negative": true}]}, {"code": "3b", "title": "POS / касс system (MASU)", "desc": "Касс системтэй шууд холбогдож, transaction-level дата авна. PSP-ээс илүү нарийвчилсан.", "tag": "Finest-grain signal; integration complex.", "timeline": "6–9 сар", "local_inputs": [], "expenses": [{"label": "POS integration", "upfront": "100000", "annual": "35000"}], "revenue": [{"label": "NPL reduction benefit (est.)", "annual": "d.P * 0.005", "note": "~0.5% NPL improvement from item-level data"}]}, {"code": "3c", "title": "E-commerce / marketplace (Shoppy)", "desc": "Shoppy зэрэг платформд эмбэд. Online merchant-ын cart + checkout урсгал, repeat buyer rate.", "tag": "Ecommerce SME segment — Banana Mall base-тэй таарна.", "timeline": "3–6 сар", "local_inputs": [], "expenses": [{"label": "Platform integration", "upfront": "75000", "annual": "30000"}], "revenue": [{"label": "NPL reduction benefit (est.)", "annual": "d.P * 0.003"}]}, {"code": "3d", "title": "Бүртгэлийн SaaS (iFinance, Inforce)", "desc": "Нягтлан бодох SaaS-аас бизнесийн санхүүгийн тайлан (P&L, balance sheet, cash flow) урсгал.", "tag": "Structured financial signal — LLM scoring-д зориулагдсан.", "timeline": "3–6 сар", "local_inputs": [], "expenses": [{"label": "SaaS integration", "upfront": "55000", "annual": "30000"}], "revenue": [{"label": "NPL reduction benefit (est.)", "annual": "d.P * 0.008", "note": "~0.8% NPL improvement (structured data)"}]}, {"code": "3e", "title": "ТЕГ eBarimt / НӨАТ дата", "desc": "Татварын ерөнхий газрын системээс merchant-ын VAT-verified жилийн эргэлт. Government-grade integrity.", "tag": "Mongolia-д хамгийн хүчирхэг signal байж магадгүй.", "timeline": "6–12 сар (regulatory process)", "local_inputs": [], "expenses": [{"label": "API access + compliance", "upfront": "100000", "annual": "35000"}], "revenue": [{"label": "NPL reduction benefit (est.)", "annual": "d.P * 0.015", "note": "~1.5% NPL improvement — highest quality signal"}]}, {"code": "3f", "title": "Telco / utility billing", "desc": "Mobicom, Unitel, UBEDN — төлбөрийн тогтмол байдал operational continuity-ийн signal.", "tag": "Negative signal-д хамгийн хүчтэй.", "timeline": "6–9 сар", "local_inputs": [], "expenses": [{"label": "Per-telco integration", "upfront": "140000", "annual": "55000"}], "revenue": [{"label": "Early-warning NPL reduction", "annual": "d.P * 0.004"}]}, {"code": "3g", "title": "Logistics / delivery", "desc": "Delivery fleet, ARD Logistics зэрэг операторуудаас shipment volume дата. Турноверын proxy.", "tag": "Proxy signal — alternative data дээр нэмэлт.", "timeline": "3–6 сар", "local_inputs": [], "expenses": [{"label": "Logistics integration", "upfront": "75000", "annual": "30000"}], "revenue": [{"label": "NPL reduction benefit (est.)", "annual": "d.P * 0.002"}]}, {"code": "4a", "title": "Referral-only", "desc": "Банкнууд татгалзсан SME application-уудыг LendMN руу дамжуулна. Хамгийн хөнгөн form.", "tag": "Хямд, data нимгэн, narrow funnel.", "timeline": "3–6 сар", "local_inputs": [], "expenses": [{"label": "Setup (API + legal)", "upfront": "35000", "annual": "0"}, {"label": "Referral fees to banks", "upfront": "0", "annual": "s.referrals * s.refFee", "note": "= referrals × fee per conversion"}, {"label": "Conversion ops", "upfront": "0", "annual": "65000"}], "revenue": [{"label": "Incremental interest from referred loans", "annual": "s.referrals * d.iPerLoan * 0.3", "note": "Referred SMEs-аас ~30% new incremental borrowers"}]}, {"code": "4b", "title": "Data-only API (realtime statement)", "desc": "3 банктай consent-based API. Realtime account data — LendMN-ий одоогийн LLM statement analysis-ын шууд үргэлжлэл.", "tag": "Highest data quality — Aegis feedback loop-д чухал.", "timeline": "9–12 сар", "local_inputs": [{"key": "banks_4b", "label": "Banks integrated", "default": 3, "step": 1, "int": true}], "expenses": [{"label": "Integration (per bank)", "upfront": "s.banks_4b * 91666", "annual": "0", "note": "~$90K per bank"}, {"label": "Annual data license", "upfront": "0", "annual": "s.banks_4b * 66666"}, {"label": "Volume API calls", "upfront": "0", "annual": "100000"}], "revenue": [{"label": "NPL reduction (bank-grade data)", "annual": "d.P * 0.02", "note": "~2% NPL improvement from realtime statement access"}, {"label": "Interest revenue (NII)", "annual": "d.NII"}]}, {"code": "4c", "title": "Co-lending / risk-share", "desc": "Co-lending portfolio with bank. LendMN underwriting, both share capital + interest.", "tag": "⚠ Risk capital balance sheet-д шууд нөлөөлнө.", "timeline": "12–18 сар", "local_inputs": [], "expenses": [{"label": "Integration", "upfront": "200000", "annual": "0"}, {"label": "Risk capital (LendMN share)", "upfront": "s.coPortfolio * (s.coShare / 100)", "annual": "0", "note": "⚠ Balance sheet allocation", "is_capital": true}, {"label": "Annual data + ops", "upfront": "0", "annual": "150000"}, {"label": "Rev share to bank", "upfront": "0", "annual": "s.coPortfolio * (s.r / 100) * 12 * (s.revShare4c / 100)", "note": "= coPortfolio × r × 12 × revShare4c"}], "revenue": [{"label": "Gross interest on co-portfolio", "annual": "s.coPortfolio * (s.r / 100) * 12", "note": "= coPortfolio × r × 12"}, {"label": "Less: rev share to bank", "annual": "-s.coPortfolio * (s.r / 100) * 12 * (s.revShare4c / 100)", "is_negative": true}]}, {"code": "4d", "title": "White-label in bank channel", "desc": "Банкны SME app-ын дотор LendMN engine ажиллана. Distribution маш өргөн.", "tag": "Scale өргөн, margin нимгэн.", "timeline": "12–18 сар", "local_inputs": [], "expenses": [{"label": "Development + integration", "upfront": "450000", "annual": "0"}, {"label": "SLA / support team", "upfront": "0", "annual": "225000"}, {"label": "Rev share to bank (50% of GIR)", "upfront": "0", "annual": "d.GIR * (s.revShare4d / 100)"}], "revenue": [{"label": "Gross interest revenue (full book)", "annual": "d.GIR"}, {"label": "Less: funding cost", "annual": "-d.FC", "is_negative": true}, {"label": "Less: rev share to bank", "annual": "-d.GIR * (s.revShare4d / 100)", "is_negative": true}]}, {"code": "4e", "title": "Open Banking advocacy", "desc": "BoM-той хамтран framework байгуулах. Direct revenue гаргахгүй, regulatory infrastructure long game.", "tag": "Long game — industry transformation.", "timeline": "24–36 сар", "local_inputs": [], "expenses": [{"label": "Legal + consulting", "upfront": "100000", "annual": "100000"}, {"label": "Industry engagement", "upfront": "55000", "annual": "55000"}], "revenue": [{"label": "Indirect: future regulatory advantage", "annual": "0", "note": "Direct revenue гаргахгүй — optionality value"}]}];
+
+  // ==================== DEFAULT STATE ====================
+  const defaults = {
+    // Global lending
+    N: 10000, L: 2000, T: 12, r: 3.99, f: 20,
+    // Global payment
+    txnPerDay: 1, avgTxn: 41, mdr: 1.5,
+    // Global fee structure
+    revShare2: 50, bomShare: 50,
+    // Path 2 M&A
+    equity2b: 1000000, stake2a: 25,
+    // Path 3
+    revShare3: 20,
+    // Path 4
+    referrals: 2000, refFee: 200,
+    coPortfolio: 10000000, coShare: 50,
+    revShare4c: 50, revShare4d: 50,
+    // Sub-path local defaults (collect from SUBPATHS)
+  };
+
+  // Merge sub-path local defaults
+  SUBPATHS.forEach(sp => {
+    (sp.local_inputs || []).forEach(inp => {
+      defaults[inp.key] = inp.default;
+    });
+  });
+
+  const state = Object.assign({}, defaults);
+
+  // ==================== FORMATTERS ====================
+  function fmtMoney(v) {
+    if (v === 0) return '$0';
+    const abs = Math.abs(v);
+    let result;
+    if (abs >= 1e6) result = '$' + (v / 1e6).toFixed(2) + 'M';
+    else if (abs >= 1e3) result = '$' + (v / 1e3).toFixed(0) + 'K';
+    else result = '$' + Math.round(v);
+    return result;
+  }
+  function fmtMoneyNeg(v) {
+    // for negative reveal — show as "-$XXK"
+    if (v >= 0) return fmtMoney(v);
+    return '−' + fmtMoney(Math.abs(v));
+  }
+  function fmtCount(v) {
+    if (Math.abs(v) >= 1e6) return (v / 1e6).toFixed(2) + 'M';
+    if (Math.abs(v) >= 1e3) return (v / 1e3).toFixed(0) + 'K';
+    return Math.round(v).toString();
+  }
+  function fmtInt(v) { return Math.round(v).toLocaleString('en-US'); }
+  function fmtPct(v) { return v.toFixed(v % 1 === 0 ? 0 : 2) + '%'; }
+
+  // ==================== DERIVED ====================
+  function derive(s) {
+    const iPerLoan = s.L * (s.r / 100) * s.T;
+    const c = 12 / s.T;
+    const GIR = s.N * c * iPerLoan;
+    const P = s.N * s.L;
+    const FC = P * (s.f / 100);
+    const NII = GIR - FC;
+    const txnVol = s.N * s.txnPerDay * 365;
+    const GMV = txnVol * s.avgTxn;
+    const GFR = GMV * (s.mdr / 100);
+    const FR1 = GFR * (s.revShare2 / 100);
+    const NFR = GFR * (1 - s.revShare2 / 100) * (1 - s.bomShare / 100);
+    return { iPerLoan, c, GIR, P, FC, NII, txnVol, GMV, GFR, FR1, NFR };
+  }
+
+  // ==================== FORMULA EVALUATOR ====================
+  function evalFormula(formula, s, d) {
+    // Safety: formula is controlled server-side, not user input.
+    // Eval with s and d in scope.
+    try {
+      return new Function('s', 'd', 'return (' + formula + ');')(s, d);
+    } catch (e) {
+      console.error('Formula error:', formula, e);
+      return 0;
+    }
+  }
+
+  // ==================== RENDER ONE SUBPATH ====================
+  function renderSubpath(spEl, sp, s, d) {
+    // Find or create body container
+    let body = spEl.querySelector('.subpath-body');
+    if (!body) {
+      body = document.createElement('div');
+      body.className = 'subpath-body';
+      // Insert AFTER subpath-desc, BEFORE subpath-stats (and we'll remove old stats)
+      const stats = spEl.querySelector('.subpath-stats');
+      const tag = spEl.querySelector('.subpath-tag');
+      if (stats) stats.style.display = 'none';
+      const desc = spEl.querySelector('.subpath-desc');
+      if (desc) desc.insertAdjacentElement('afterend', body);
+      else spEl.appendChild(body);
+
+      // Move tag after body
+      if (tag) body.insertAdjacentElement('afterend', tag);
+    }
+
+    // Build local inputs bar
+    let localHtml = '';
+    if (sp.local_inputs && sp.local_inputs.length) {
+      const inputsHtml = sp.local_inputs.map(inp => {
+        const val = state[inp.key];
+        return `
+          <div class="local-field">
+            <label>${inp.label}</label>
+            <input type="number" data-local-key="${inp.key}" value="${val}" step="${inp.step || 1}" />
+            ${inp.unit ? `<span class="unit">${inp.unit}</span>` : ''}
+          </div>`;
+      }).join('');
+      localHtml = `
+        <div class="local-inputs-bar" data-local-bar>
+          <div class="local-inputs-title">Inputs — ${sp.code} specific parameters</div>
+          <div class="local-inputs-grid">${inputsHtml}</div>
+        </div>`;
+    }
+
+    // Build expenses
+    const expLines = (sp.expenses || []).map(line => {
+      const upfront = line.upfront ? evalFormula(line.upfront, s, d) : 0;
+      const annual = line.annual ? evalFormula(line.annual, s, d) : 0;
+      const upCls = upfront === 0 ? 'zero' : (line.is_capital ? 'capital' : '');
+      const anCls = annual === 0 ? 'zero' : '';
+      const upFmt = line.is_capital && upfront > 0 ? `⚠ ${fmtMoney(upfront)}` : fmtMoney(upfront);
+      return `
+        <div class="er-line">
+          <div class="er-label">${line.label}${line.note ? `<small>${line.note}</small>` : ''}</div>
+          <div class="er-amt ${upCls}">${upFmt}</div>
+          <div class="er-amt ${anCls}">${fmtMoney(annual)}</div>
+        </div>`;
+    }).join('');
+
+    // Compute totals (exclude is_capital from operating totals — capital is balance sheet)
+    let totalExpUpfront = 0, totalExpAnnual = 0, totalCapital = 0;
+    (sp.expenses || []).forEach(line => {
+      const upfront = line.upfront ? evalFormula(line.upfront, s, d) : 0;
+      const annual = line.annual ? evalFormula(line.annual, s, d) : 0;
+      if (line.is_capital) {
+        totalCapital += upfront;
+      } else {
+        totalExpUpfront += upfront;
+        totalExpAnnual += annual;
+      }
+    });
+
+    // Build revenue
+    const revLines = (sp.revenue || []).map(line => {
+      const annual = line.annual ? evalFormula(line.annual, s, d) : 0;
+      const cls = line.is_negative ? 'neg' : (annual === 0 ? 'zero' : '');
+      let formatted;
+      if (line.is_volume) {
+        formatted = fmtCount(annual) + ' /yr';
+      } else if (line.is_volume_money) {
+        formatted = fmtMoney(annual) + ' /yr';
+      } else if (line.is_negative) {
+        formatted = fmtMoneyNeg(annual);
+      } else {
+        formatted = fmtMoney(annual);
+      }
+      return `
+        <div class="er-line">
+          <div class="er-label">${line.label}${line.note ? `<small>${line.note}</small>` : ''}</div>
+          <div class="er-amt"></div>
+          <div class="er-amt ${cls}">${formatted}</div>
+        </div>`;
+    }).join('');
+
+    // Revenue total — only monetary lines, skip volume lines
+    let totalRevAnnual = 0;
+    (sp.revenue || []).forEach(line => {
+      if (line.is_volume || line.is_volume_money) return;
+      const annual = line.annual ? evalFormula(line.annual, s, d) : 0;
+      totalRevAnnual += annual;
+    });
+
+    // Net margin
+    const netAnnual = totalRevAnnual - totalExpAnnual;
+    const netCls = netAnnual >= 0 ? 'positive' : 'negative';
+
+    const html = `
+      ${localHtml}
+      <div class="er-grid">
+        <div class="er-block expenses">
+          <div class="er-title">Expenses</div>
+          <div class="er-line-header">
+            <span>Item</span>
+            <span class="er-col-amt">Upfront</span>
+            <span class="er-col-amt">Annual</span>
+          </div>
+          ${expLines}
+          <div class="er-total">
+            <span>Total (operating)</span>
+            <span class="er-amt">${fmtMoney(totalExpUpfront)}</span>
+            <span class="er-amt">${fmtMoney(totalExpAnnual)}</span>
+          </div>
+
+        </div>
+        <div class="er-block revenue">
+          <div class="er-title">Revenue</div>
+          <div class="er-line-header">
+            <span>Item</span>
+            <span class="er-col-amt"></span>
+            <span class="er-col-amt">Annual</span>
+          </div>
+          ${revLines}
+          <div class="er-total">
+            <span>Total</span>
+            <span class="er-amt"></span>
+            <span class="er-amt">${fmtMoney(totalRevAnnual)}</span>
+          </div>
+        </div>
+      </div>
+      <div class="er-summary">
+        <div class="er-summary-row">
+          <span class="er-summary-label">Total Upfront</span>
+          <span class="er-summary-value">${fmtMoney(totalExpUpfront)}</span>
+        </div>
+        <div class="er-summary-row">
+          <span class="er-summary-label">Total Annual Opex</span>
+          <span class="er-summary-value">${fmtMoney(totalExpAnnual)}</span>
+        </div>
+        <div class="er-summary-row primary ${netCls}">
+          <span class="er-summary-label">Net Annual (Revenue − Opex)</span>
+          <span class="er-summary-value">${fmtMoneyNeg(netAnnual)}</span>
+        </div>
+        ${totalCapital > 0 ? `
+        <div class="er-summary-row capital-row">
+          <span class="er-summary-label">⚠ Risk Capital (balance sheet)</span>
+          <span class="er-summary-value">${fmtMoney(totalCapital)}</span>
+        </div>` : ''}
+        <div class="er-summary-row timeline-row">
+          <span class="er-summary-label">Timeline to launch</span>
+          <span class="er-summary-value">${sp.timeline}</span>
+        </div>
+      </div>
+    `;
+
+    body.innerHTML = html;
+
+    // Attach local input handlers
+    body.querySelectorAll('[data-local-key]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const key = inp.getAttribute('data-local-key');
+        const v = parseFloat(inp.value);
+        if (!isNaN(v) && v >= 0) {
+          state[key] = v;
+          renderAll();
+        }
+      });
+    });
+
+    // Toggle local inputs bar
+    const localBar = body.querySelector('[data-local-bar]');
+    if (localBar) {
+      const title = localBar.querySelector('.local-inputs-title');
+      title.addEventListener('click', () => {
+        localBar.classList.toggle('open');
+      });
+    }
+  }
+
+  // ==================== GLOBAL DATA-CALC ====================
+  function renderGlobalCalcs(s, d) {
+    const globalValues = {
+      N_merchants: fmtInt(s.N),
+      L_display: '$' + fmtInt(s.L),
+      T_display: s.T.toString(),
+      r_display: fmtPct(s.r),
+      f_display: fmtPct(s.f),
+      p3_revshare_dollars: fmtMoney(d.GIR * (s.revShare3 / 100))
+    };
+    document.querySelectorAll('[data-calc]').forEach(el => {
+      const key = el.getAttribute('data-calc');
+      if (globalValues[key] !== undefined) {
+        el.textContent = globalValues[key];
+      }
+    });
+  }
+
+  // ==================== RENDER ALL ====================
+  function renderAll() {
+    const s = state;
+    const d = derive(s);
+
+    // Render each subpath
+    SUBPATHS.forEach(sp => {
+      const el = document.querySelector('[data-subpath="' + sp.code + '"]');
+      if (el) renderSubpath(el, sp, s, d);
+    });
+
+    // Render global text
+    renderGlobalCalcs(s, d);
+  }
+
+  // ==================== GLOBAL INPUTS ====================
+  function setupGlobalInputs() {
+    const keys = ['N', 'L', 'T', 'r', 'f', 'txnPerDay', 'avgTxn', 'mdr'];
+    keys.forEach(k => {
+      const el = document.getElementById('g_' + k);
+      if (!el) return;
+      el.value = defaults[k];
+      el.addEventListener('input', () => {
+        const v = parseFloat(el.value);
+        if (!isNaN(v) && v >= 0) {
+          state[k] = v;
+          renderAll();
+        }
+      });
+    });
+
+    document.getElementById('globalReset').addEventListener('click', () => {
+      Object.keys(defaults).forEach(k => {
+        state[k] = defaults[k];
+        const el = document.getElementById('g_' + k);
+        if (el) el.value = defaults[k];
+      });
+      // Also reset any open local inputs
+      document.querySelectorAll('[data-local-key]').forEach(inp => {
+        const key = inp.getAttribute('data-local-key');
+        inp.value = defaults[key];
+      });
+      renderAll();
+    });
+  }
+
+  // ==================== PANEL INPUTS ====================
+  function setupPanelInputs() {
+    document.querySelectorAll('[data-panel-key]').forEach(inp => {
+      const key = inp.getAttribute('data-panel-key');
+      if (defaults[key] !== undefined) {
+        inp.value = defaults[key];
+      }
+      inp.addEventListener('input', () => {
+        const v = parseFloat(inp.value);
+        if (!isNaN(v) && v >= 0) {
+          state[key] = v;
+          // Sync with global bar if same key exists there
+          const globalEl = document.getElementById('g_' + key);
+          if (globalEl) globalEl.value = v;
+          renderAll();
+        }
+      });
+    });
+  }
+
+  function syncPanelFromState() {
+    document.querySelectorAll('[data-panel-key]').forEach(inp => {
+      const key = inp.getAttribute('data-panel-key');
+      if (state[key] !== undefined) inp.value = state[key];
+    });
+  }
+
+  function renderDerivedPanel(d) {
+    const fmts = {
+      iPerLoan: '$' + Math.round(d.iPerLoan).toLocaleString('en-US'),
+      c: d.c.toFixed(2),
+      GIR: '$' + Math.round(d.GIR).toLocaleString('en-US'),
+      P: '$' + Math.round(d.P).toLocaleString('en-US'),
+      FC: '$' + Math.round(d.FC).toLocaleString('en-US'),
+      NII: '$' + Math.round(d.NII).toLocaleString('en-US'),
+      GFR: '$' + Math.round(d.GFR).toLocaleString('en-US'),
+      NFR: '$' + Math.round(d.NFR).toLocaleString('en-US')
+    };
+    document.querySelectorAll('[data-derived]').forEach(el => {
+      const key = el.getAttribute('data-derived');
+      if (fmts[key] !== undefined) el.textContent = fmts[key];
+    });
+  }
+
+  // Hook derived panel render into main renderAll
+  const _originalRenderAll = renderAll;
+  renderAll = function() {
+    _originalRenderAll();
+    const d = derive(state);
+    renderDerivedPanel(d);
+  };
+
+  // Extend global bar inputs to also sync panel
+  function setupPanelSync() {
+    document.querySelectorAll('[id^="g_"]').forEach(el => {
+      el.addEventListener('input', () => {
+        const key = el.id.substring(2);
+        const panelEl = document.querySelector('[data-panel-key="' + key + '"]');
+        if (panelEl) panelEl.value = el.value;
+      });
+    });
+  }
+
+  // ==================== PANEL TOGGLE ====================
+  function setupPanelToggle() {
+    const toggle = document.getElementById('calcToggle');
+    const panel = document.getElementById('calcPanel');
+    const backdrop = document.getElementById('calcBackdrop');
+    const closeBtn = document.getElementById('calcClose');
+    const resetBtn = document.getElementById('calcReset');
+
+    if (!toggle || !panel) return;
+
+    function openPanel() {
+      panel.classList.add('open');
+      backdrop.classList.add('open');
+      panel.setAttribute('aria-hidden', 'false');
+    }
+    function closePanel() {
+      panel.classList.remove('open');
+      backdrop.classList.remove('open');
+      panel.setAttribute('aria-hidden', 'true');
+    }
+
+    toggle.addEventListener('click', openPanel);
+    closeBtn.addEventListener('click', closePanel);
+    backdrop.addEventListener('click', closePanel);
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        Object.keys(defaults).forEach(k => { state[k] = defaults[k]; });
+        // Sync all inputs
+        document.querySelectorAll('[data-panel-key]').forEach(inp => {
+          const key = inp.getAttribute('data-panel-key');
+          if (defaults[key] !== undefined) inp.value = defaults[key];
+        });
+        document.querySelectorAll('[id^="g_"]').forEach(el => {
+          const key = el.id.substring(2);
+          if (defaults[key] !== undefined) el.value = defaults[key];
+        });
+        document.querySelectorAll('[data-local-key]').forEach(inp => {
+          const key = inp.getAttribute('data-local-key');
+          if (defaults[key] !== undefined) inp.value = defaults[key];
+        });
+        renderAll();
+      });
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closePanel();
+    });
+  }
+
+  // ==================== INIT ====================
+  document.addEventListener('DOMContentLoaded', () => {
+    setupGlobalInputs();
+    setupPanelInputs();
+    setupPanelSync();
+    setupPanelToggle();
+    renderAll();
+  });
+})();
+</script>
 
 </body>
 </html>
